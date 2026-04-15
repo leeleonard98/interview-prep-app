@@ -1,0 +1,1 @@
+- [Backend Foundation Architecture](project_backend_foundation.md) -- Track A scaffold: package layout, entities, repos, config, DDL approach, response envelope pattern
