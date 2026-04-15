@@ -1,0 +1,9 @@
+- [Frontend Foundation Architecture](project_frontend_architecture.md) — Next.js 16 + Tailwind v4 + shadcn v4 stack decisions and file structure
+- [Next.js 16 Breaking Changes](reference_nextjs16_breaking_changes.md) — proxy.ts rename, async params, Turbopack default, removed APIs
+- [shadcn v4 uses render not asChild](feedback_shadcn_v4_render_not_asChild.md) — @base-ui/react composition uses render prop, not Radix asChild
+- [Track D Component Patterns](project_track_d_patterns.md) — Approved job/question component patterns and page layout conventions
+- [Track D Review Findings](feedback_track_d_review_findings.md) — Recurring issues: client-side filtering, a11y on filter groups, header clutter, no window.alert
+- [Track F Practice + Settings Patterns](project_track_f_patterns.md) — Practice mode session flow, settings profile CRUD, Zustand store changes
+- [Track F Review Fixes](feedback_track_f_review_fixes.md) — End-session flow, OOB guard, progress 1-index, form population ref, null-not-undefined payloads
+- [Track G AI Pages Patterns](project_track_g_patterns.md) — Grading feedback, cover letter gen, resume tuning, inline diff views, lazy AI triggers
+- [Track G Review Findings](feedback_track_g_review_findings.md) — aria-expanded regression, window.confirm ban, hardcoded colors, score badge mapping, scoped invalidation

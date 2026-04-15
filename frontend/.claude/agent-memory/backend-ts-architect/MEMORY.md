@@ -1,0 +1,1 @@
+- [Backend Architecture](project_backend_architecture.md) — Spring Boot conventions, exception hierarchy, AI integration patterns, transaction management
