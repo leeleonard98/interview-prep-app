@@ -76,15 +76,32 @@ public class ResumeServiceImpl implements ResumeService {
             throw new BadRequestException("INVALID_FILE", "Uploaded file is empty");
         }
 
-        // Fix 10: Validate content type
+        // Validate content type — accept common browser MIME variants
         String contentType = file.getContentType();
-        Set<String> allowed = Set.of(
-            "application/pdf",
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        );
-        if (contentType == null || !allowed.contains(contentType)) {
-            throw new BadRequestException("INVALID_FILE_TYPE",
-                "Only PDF and DOCX files are accepted");
+
+        if ("application/msword".equals(contentType)) {
+            throw new BadRequestException("UNSUPPORTED_DOC_FORMAT",
+                "Legacy .doc format is not supported. Please convert to .docx and re-upload.");
+        }
+
+        if ("application/octet-stream".equals(contentType)) {
+            // Browser sent a generic binary type — fall back to file extension check
+            String name = file.getOriginalFilename() != null
+                    ? file.getOriginalFilename().toLowerCase() : "";
+            if (!name.endsWith(".pdf") && !name.endsWith(".docx")) {
+                throw new BadRequestException("INVALID_FILE_TYPE",
+                    "Only PDF and DOCX files are accepted");
+            }
+        } else {
+            Set<String> allowed = Set.of(
+                "application/pdf",
+                "application/x-pdf",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            );
+            if (contentType == null || !allowed.contains(contentType)) {
+                throw new BadRequestException("INVALID_FILE_TYPE",
+                    "Only PDF and DOCX files are accepted");
+            }
         }
 
         // Fix 1: Path traversal prevention
@@ -109,7 +126,8 @@ public class ResumeServiceImpl implements ResumeService {
             ? safeOriginalName.substring(safeOriginalName.lastIndexOf('.'))
             : "";
         String storedFileName = UUID.randomUUID().toString() + ext;
-        Path userDir = Paths.get(storagePath, String.valueOf(userId));
+        // toAbsolutePath() ensures transferTo() resolves correctly regardless of CWD
+        Path userDir = Paths.get(storagePath, String.valueOf(userId)).toAbsolutePath();
         Path filePath = userDir.resolve(storedFileName);
 
         // Fix 4: Parse content FIRST (while input stream is still available)

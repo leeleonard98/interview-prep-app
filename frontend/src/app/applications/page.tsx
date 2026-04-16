@@ -42,12 +42,12 @@ export default function ApplicationsPage() {
         title="Applications"
         description="Track your job applications"
         actions={
-          <Button render={<Link href="/applications/new" />}>
+          <Button nativeButton={false} render={<Link href="/applications/new" />}>
             + New
           </Button>
         }
       />
-      <div className="p-6 space-y-4">
+      <div className="px-4 sm:px-6 py-6 space-y-4">
         {/* Status filter row */}
         <div role="group" aria-label="Filter by status" className="flex flex-wrap gap-1.5">
           {FILTERS.map((f) => (

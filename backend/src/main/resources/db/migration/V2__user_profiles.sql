@@ -6,7 +6,7 @@ CREATE TABLE user_profiles (
     id              BIGSERIAL       PRIMARY KEY,
     user_id         BIGINT          NOT NULL UNIQUE,
     name            VARCHAR(255),
-    current_role    VARCHAR(255),
+    job_role        VARCHAR(255),
     top_skills      TEXT,
     career_summary  TEXT,
     default_tone    VARCHAR(50)     DEFAULT 'PROFESSIONAL',

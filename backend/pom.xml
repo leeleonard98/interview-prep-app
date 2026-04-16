@@ -96,6 +96,13 @@
             <artifactId>jackson-datatype-jsr310</artifactId>
         </dependency>
 
+        <!-- PostgreSQL array and JSONB type support for Hibernate 6 -->
+        <dependency>
+            <groupId>io.hypersistence</groupId>
+            <artifactId>hypersistence-utils-hibernate-63</artifactId>
+            <version>3.7.3</version>
+        </dependency>
+
         <!-- ===== TEST SCOPE ===== -->
 
         <dependency>

@@ -58,7 +58,7 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <PageHeader title="Dashboard" description="Your job search overview" />
-      <div className="p-6 space-y-6">
+      <div className="px-4 sm:px-6 py-6 space-y-6">
         {isLoading ? (
           <>
             <StatsSkeleton />
@@ -76,7 +76,7 @@ export default function DashboardPage() {
             <section>
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-sm font-medium text-foreground">Recent Applications</h2>
-                <Button variant="ghost" size="sm" render={<Link href="/applications" />}>
+                <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/applications" />}>
                   View all
                 </Button>
               </div>
@@ -93,7 +93,7 @@ export default function DashboardPage() {
                 <p className="text-sm text-muted-foreground">
                   Add your first application to start tracking interviews, questions, and progress.
                 </p>
-                <Button render={<Link href="/applications/new" />}>
+                <Button nativeButton={false} render={<Link href="/applications/new" />}>
                   Add Your First Application
                 </Button>
               </CardContent>

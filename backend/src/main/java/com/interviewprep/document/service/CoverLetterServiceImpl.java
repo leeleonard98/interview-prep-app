@@ -9,7 +9,9 @@ import com.interviewprep.common.exception.ResourceNotFoundException;
 import com.interviewprep.document.dto.CoverLetterResponse;
 import com.interviewprep.document.dto.GenerateCoverLetterRequest;
 import com.interviewprep.document.model.CoverLetter;
+import com.interviewprep.document.model.Resume;
 import com.interviewprep.document.repository.CoverLetterRepository;
+import com.interviewprep.document.repository.ResumeRepository;
 import com.interviewprep.user.UserProfile;
 import com.interviewprep.user.UserProfileRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -37,6 +40,7 @@ public class CoverLetterServiceImpl implements CoverLetterService {
     private final ApplicationRepository applicationRepository;
     private final UserProfileRepository userProfileRepository;
     private final ClaudeClient claudeClient;
+    private final ResumeRepository resumeRepository;
 
     // Fix 2: Self-reference to avoid self-invocation bypassing Spring proxy
     @Lazy
@@ -73,6 +77,16 @@ public class CoverLetterServiceImpl implements CoverLetterService {
         UserProfile profile = userProfileRepository.findByUserId(userId)
                 .orElseGet(() -> getOrCreateProfile(userId));
 
+        String resumeContent = null;
+        if (request.getResumeId() != null) {
+            Optional<Resume> resumeOpt = resumeRepository.findByIdAndUserId(request.getResumeId(), userId);
+            if (resumeOpt.isPresent()) {
+                resumeContent = resumeOpt.get().getParsedContent();
+            } else {
+                log.warn("Resume {} not found for user {} — generating cover letter without resume", request.getResumeId(), userId);
+            }
+        }
+
         String systemPrompt = ClaudePromptBuilder.coverLetterSystem();
         String userPrompt = ClaudePromptBuilder.coverLetterUser(
                 profile.getName(),
@@ -83,7 +97,8 @@ public class CoverLetterServiceImpl implements CoverLetterService {
                 application.getRole(),
                 application.getJobDescription(),
                 request.getTone() != null ? request.getTone() : profile.getDefaultTone(),
-                request.getAdditionalContext()
+                request.getAdditionalContext(),
+                resumeContent
         );
 
         String content = claudeClient.complete(systemPrompt, userPrompt, "cover-letter");

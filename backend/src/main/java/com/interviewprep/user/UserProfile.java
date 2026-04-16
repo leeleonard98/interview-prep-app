@@ -34,7 +34,7 @@ public class UserProfile {
 
     private String name;
 
-    @Column(name = "current_role")
+    @Column(name = "job_role")
     private String currentRole;
 
     @Column(name = "top_skills")

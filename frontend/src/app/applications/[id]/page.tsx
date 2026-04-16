@@ -29,7 +29,7 @@ import { useResumes, useUploadResume, useTuneResume, useDeleteResume } from '@/l
 import { formatDate } from '@/lib/utils/format'
 import type { CoverLetter } from '@/lib/types/cover-letter'
 import type { Resume, TuneResumeResult } from '@/lib/types/resume'
-import { LoaderIcon, TrashIcon, FileTextIcon, SparklesIcon, UploadIcon, CheckCircleIcon } from 'lucide-react'
+import { LoaderIcon, TrashIcon, FileTextIcon, SparklesIcon, UploadIcon, CheckCircleIcon, DownloadIcon } from 'lucide-react'
 
 /* ------------------------------------------------------------------ */
 /*  Cover Letters Tab                                                  */
@@ -131,11 +131,13 @@ function CoverLetterCard({
 
 function CoverLettersTab({ applicationId }: { applicationId: string }) {
   const { data: coverLetters, isLoading, error } = useCoverLetters(applicationId)
+  const { data: resumes } = useResumes(applicationId)
   const generateMutation = useGenerateCoverLetter()
   const deleteMutation = useDeleteCoverLetter()
 
   const [tone, setTone] = useState('')
   const [additionalContext, setAdditionalContext] = useState('')
+  const [selectedResumeId, setSelectedResumeId] = useState<string>('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
   const handleGenerate = () => {
@@ -145,6 +147,7 @@ function CoverLettersTab({ applicationId }: { applicationId: string }) {
         payload: {
           tone: tone || undefined,
           additionalContext: additionalContext.trim() || undefined,
+          resumeId: selectedResumeId ? Number(selectedResumeId) : null,
         },
       },
       {
@@ -201,6 +204,24 @@ function CoverLettersTab({ applicationId }: { applicationId: string }) {
                 </SelectContent>
               </Select>
             </div>
+            {resumes && resumes.length > 0 && (
+              <div className="space-y-1 sm:w-56">
+                <label htmlFor="resume-select" className="text-xs text-muted-foreground">Resume</label>
+                <select
+                  id="resume-select"
+                  value={selectedResumeId}
+                  onChange={(e) => setSelectedResumeId(e.target.value)}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                >
+                  <option value="">No resume</option>
+                  {resumes.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.originalFilename}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
           <div className="space-y-1">
             <label htmlFor="additional-context" className="text-xs text-muted-foreground">
@@ -274,7 +295,7 @@ function ResumeDiffView({ result }: { result: TuneResumeResult }) {
   return (
     <div className="space-y-4">
       {/* Alignment score */}
-      {result.overallAlignmentScore > 0 && (
+      {(result.overallAlignmentScore ?? 0) > 0 && (
         <div className="space-y-1">
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">JD Alignment Score</span>
@@ -291,6 +312,13 @@ function ResumeDiffView({ result }: { result: TuneResumeResult }) {
         </div>
       )}
 
+      {/* Download */}
+      {result.tunedResumeText && (
+        <div className="rounded-md bg-muted/40 px-3 py-2">
+          <p className="text-xs text-muted-foreground">Use the <strong>Download .docx</strong> button above to save the full tuned resume.</p>
+        </div>
+      )}
+
       {/* Professional summary */}
       {result.professionalSummary && (
         <div className="space-y-1">
@@ -304,12 +332,12 @@ function ResumeDiffView({ result }: { result: TuneResumeResult }) {
       )}
 
       {/* Changes */}
-      {result.changesLog.length > 0 && (
+      {(result.changesLog?.length ?? 0) > 0 && (
         <div className="space-y-2">
           <p className="text-xs font-medium text-muted-foreground">
             Suggested Changes
           </p>
-          {result.changesLog.map((change, i) => (
+          {result.changesLog?.map((change, i) => (
             <div
               key={i}
               className="rounded-md border border-border p-3 space-y-1.5"
@@ -334,13 +362,13 @@ function ResumeDiffView({ result }: { result: TuneResumeResult }) {
       )}
 
       {/* Missing skills */}
-      {result.missingSkills.length > 0 && (
+      {(result.missingSkills?.length ?? 0) > 0 && (
         <div className="space-y-1">
           <p className="text-xs font-medium text-muted-foreground">
             Missing Skills
           </p>
           <div className="flex flex-wrap gap-1">
-            {result.missingSkills.map((skill) => (
+            {result.missingSkills?.map((skill) => (
               <Badge key={skill} variant="outline">
                 {skill}
               </Badge>
@@ -350,13 +378,13 @@ function ResumeDiffView({ result }: { result: TuneResumeResult }) {
       )}
 
       {/* ATS keywords */}
-      {result.atsKeywordsAdded.length > 0 && (
+      {(result.atsKeywordsAdded?.length ?? 0) > 0 && (
         <div className="space-y-1">
           <p className="text-xs font-medium text-muted-foreground">
             ATS Keywords Added
           </p>
           <div className="flex flex-wrap gap-1">
-            {result.atsKeywordsAdded.map((kw) => (
+            {result.atsKeywordsAdded?.map((kw) => (
               <Badge key={kw} variant="secondary">
                 {kw}
               </Badge>
@@ -387,6 +415,36 @@ function ResumeCard({
   const [tuneResult, setTuneResult] = useState<TuneResumeResult | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
+  async function handleDownloadDocx(text: string) {
+    const { Document, Packer, Paragraph, TextRun, HeadingLevel } = await import('docx')
+    const lines = text.split('\n')
+    const children = lines.map((line) => {
+      const trimmed = line.trim()
+      const isHeader =
+        (trimmed === trimmed.toUpperCase() && trimmed.length > 2 && !/^\d/.test(trimmed)) ||
+        (trimmed.endsWith(':') && trimmed.length < 40 && !trimmed.startsWith('•'))
+      const isBullet = trimmed.startsWith('•') || trimmed.startsWith('-')
+      if (isHeader && trimmed.length > 0) {
+        return new Paragraph({ text: trimmed, heading: HeadingLevel.HEADING_2, spacing: { before: 200, after: 60 } })
+      }
+      if (isBullet) {
+        return new Paragraph({ children: [new TextRun({ text: trimmed.replace(/^[•\-]\s*/, ''), size: 20 })], bullet: { level: 0 }, spacing: { after: 40 } })
+      }
+      if (trimmed.length === 0) return new Paragraph({ text: '', spacing: { after: 40 } })
+      return new Paragraph({ children: [new TextRun({ text: trimmed, size: 20 })], spacing: { after: 40 } })
+    })
+    const doc = new Document({ sections: [{ properties: {}, children }] })
+    const blob = await Packer.toBlob(doc)
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'tuned_resume.docx'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
   const handleTune = () => {
     tuneMutation.mutate(
       { resumeId: resume.id, applicationId },
@@ -411,6 +469,18 @@ function ResumeCard({
             )}
           </div>
           <div className="flex items-center gap-1 shrink-0">
+            {/* Download for already-tuned or just-tuned resumes */}
+            {(resume.tunedContent || tuneResult?.tunedResumeText) && (
+              <Button
+                variant="outline"
+                size="xs"
+                nativeButton
+                onClick={() => handleDownloadDocx(tuneResult?.tunedResumeText ?? resume.tunedContent ?? '')}
+              >
+                <DownloadIcon className="size-3" />
+                Download .docx
+              </Button>
+            )}
             {!resume.isTuned && !tuneResult && (
               <Button
                 variant="outline"
@@ -644,11 +714,11 @@ export default function ApplicationDetailPage() {
   if (isLoading) {
     return (
       <AppShell>
-        <div className="px-6 py-4 border-b border-border bg-card space-y-2">
+        <div className="px-4 sm:px-6 py-4 border-b border-border bg-card space-y-2">
           <Skeleton className="h-6 w-48" />
           <Skeleton className="h-4 w-32" />
         </div>
-        <div className="p-6 space-y-4">
+        <div className="px-4 sm:px-6 py-6 space-y-4">
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-40 w-full rounded-xl" />
         </div>
@@ -661,7 +731,7 @@ export default function ApplicationDetailPage() {
       <AppShell>
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <p className="text-sm text-muted-foreground mb-4">Application not found</p>
-          <Button variant="outline" render={<Link href="/applications" />}>
+          <Button variant="outline" nativeButton={false} render={<Link href="/applications" />}>
             Back to Applications
           </Button>
         </div>
@@ -680,7 +750,7 @@ export default function ApplicationDetailPage() {
             </Button>
           }
         />
-        <div className="p-6">
+        <div className="px-4 sm:px-6 py-6">
           <JobForm initialData={job} onSuccess={handleEditSuccess} />
         </div>
       </AppShell>
@@ -700,7 +770,7 @@ export default function ApplicationDetailPage() {
           </div>
         }
       />
-      <div className="p-6">
+      <div className="px-4 sm:px-6 py-6">
         <Tabs defaultValue="overview">
           <TabsList>
             <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -760,7 +830,7 @@ export default function ApplicationDetailPage() {
                 )}
               </div>
               {companyQuestions.length > 0 && (
-                <Button variant="outline" size="sm" render={<Link href={`/practice?company=${encodeURIComponent(job.company)}`} />}>
+                <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/practice?company=${encodeURIComponent(job.company)}`} />}>
                   Practice Questions
                 </Button>
               )}

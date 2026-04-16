@@ -33,7 +33,7 @@ export default function QuestionsPage() {
   return (
     <AppShell>
       <PageHeader title="Question Bank" description="Browse interview questions by company" />
-      <div className="p-6 space-y-4">
+      <div className="px-4 sm:px-6 py-6 space-y-4">
         <Input
           placeholder="Search companies..."
           value={search}

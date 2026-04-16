@@ -62,7 +62,7 @@ export default function SettingsPage() {
   return (
     <AppShell>
       <PageHeader title="Settings" description="Manage your profile and preferences" />
-      <div className="p-6">
+      <div className="px-4 sm:px-6 py-6">
         {isLoading ? (
           <div className="max-w-lg space-y-4">
             <Skeleton className="h-10 w-48 rounded-xl" />
@@ -134,7 +134,7 @@ export default function SettingsPage() {
             </Card>
 
             {saveStatus === 'success' && (
-              <p className="text-sm text-green-600">Profile saved successfully.</p>
+              <p className="text-sm text-green-600 dark:text-green-400">Profile saved successfully.</p>
             )}
             {saveStatus === 'error' && (
               <p className="text-sm text-destructive">Failed to save. Please try again.</p>

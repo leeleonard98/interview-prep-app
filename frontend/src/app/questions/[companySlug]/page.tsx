@@ -42,12 +42,12 @@ export default function CompanyQuestionsPage() {
       <PageHeader
         title={`${companyName} Interview Questions`}
         actions={
-          <Button variant="ghost" size="sm" render={<Link href="/questions" />}>
+          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/questions" />}>
             Back
           </Button>
         }
       />
-      <div className="p-6 space-y-4">
+      <div className="px-4 sm:px-6 py-6 space-y-4">
         {/* Type filter tabs */}
         <div role="group" aria-label="Filter by question type" className="flex flex-wrap gap-1.5">
           {TYPE_FILTERS.map((f) => (

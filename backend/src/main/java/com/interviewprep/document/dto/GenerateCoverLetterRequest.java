@@ -22,4 +22,6 @@ public class GenerateCoverLetterRequest {
     private String tone = "Professional";
 
     private boolean forceFresh = false;
+
+    private Long resumeId;
 }

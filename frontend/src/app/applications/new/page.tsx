@@ -21,12 +21,12 @@ export default function NewApplicationPage() {
         title="New Application"
         description="Add a job application"
         actions={
-          <Button variant="ghost" size="sm" render={<Link href="/applications" />}>
+          <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/applications" />}>
             Back
           </Button>
         }
       />
-      <div className="p-6">
+      <div className="px-4 sm:px-6 py-6">
         <JobForm onSuccess={handleSuccess} />
       </div>
     </AppShell>

@@ -24,7 +24,7 @@ export default function JobList({ jobs, isLoading }: JobListProps) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <p className="text-sm text-muted-foreground mb-4">No applications yet</p>
-        <Button render={<Link href="/applications/new" />}>
+        <Button nativeButton={false} render={<Link href="/applications/new" />}>
           + Add Application
         </Button>
       </div>

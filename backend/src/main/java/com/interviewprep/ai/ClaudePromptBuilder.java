@@ -145,7 +145,7 @@ public final class ClaudePromptBuilder {
     public static String coverLetterUser(String name, String currentRole, String topSkills,
                                           String careerSummary, String company, String role,
                                           String jobDescription, String tone,
-                                          String additionalContext) {
+                                          String additionalContext, String resumeContent) {
         return """
             Write a cover letter for:
 
@@ -154,6 +154,9 @@ public final class ClaudePromptBuilder {
             - Current Role: <user_input>%s</user_input>
             - Key Skills: <user_input>%s</user_input>
             - Career Summary: <user_input>%s</user_input>
+
+            RESUME (for reference, highlight matching experience):
+            <user_input>%s</user_input>
 
             TARGET ROLE:
             - Company: <user_input>%s</user_input>
@@ -166,11 +169,105 @@ public final class ClaudePromptBuilder {
                 sanitize(currentRole != null ? currentRole : ""),
                 sanitize(topSkills != null ? topSkills : ""),
                 truncateToWords(sanitize(careerSummary != null ? careerSummary : ""), 150),
+                truncateToWords(sanitize(resumeContent != null ? resumeContent : "Not provided"), 800),
                 sanitize(company), sanitize(role),
                 truncateToWords(sanitize(jobDescription != null ? jobDescription : ""), 800),
                 tone != null ? tone : "Professional",
                 sanitize(additionalContext != null ? additionalContext : "None")
             );
+    }
+
+    // ── Code Review ────────────────────────────────────────────────────────
+
+    public static String codeReviewSystem() {
+        return """
+            You are an expert software engineer conducting a code review for interview preparation.
+            Analyze the given code solution for a coding problem and provide structured feedback.
+
+            Respond with ONLY a JSON object in this exact format, no markdown fences:
+            {
+              "feedback": "overall assessment paragraph",
+              "timeComplexity": "O(...)",
+              "spaceComplexity": "O(...)",
+              "suggestions": ["specific improvement 1", "specific improvement 2"],
+              "improvedCode": "optimized version of the code or null if already optimal",
+              "isCorrect": true
+            }
+            """;
+    }
+
+    public static String codeReviewUser(String problemTitle, String problemDescription,
+                                         String constraints, String language,
+                                         String code, String userNotes) {
+        return String.format("""
+            Problem: <user_input>%s</user_input>
+
+            Description: <user_input>%s</user_input>
+
+            Constraints: <user_input>%s</user_input>
+
+            Language: %s
+
+            Code to review:
+            <user_input>
+            %s
+            </user_input>
+
+            %s
+
+            Provide a thorough code review in the JSON format specified.
+            """,
+            sanitize(problemTitle),
+            sanitize(problemDescription),
+            constraints != null ? sanitize(constraints) : "None specified",
+            language,
+            sanitize(code),
+            userNotes != null && !userNotes.isBlank()
+                ? "User notes: <user_input>" + sanitize(userNotes) + "</user_input>"
+                : ""
+        );
+    }
+
+    // ── Code Hint ──────────────────────────────────────────────────────────
+
+    public static String codeHintSystem() {
+        return """
+            You are a patient coding interview coach giving progressive hints.
+            Do NOT give the full solution. Guide the user to discover it themselves.
+
+            Respond with ONLY a JSON object in this exact format, no markdown fences:
+            {
+              "hint": "a guiding hint that points toward the right approach without revealing the solution",
+              "hintLevel": 1,
+              "approachKeyword": "e.g. HashMap, sliding window, recursion"
+            }
+            """;
+    }
+
+    public static String codeHintUser(String problemTitle, String problemDescription,
+                                       String constraints, String language, String currentCode) {
+        return String.format("""
+            Problem: <user_input>%s</user_input>
+
+            Description: <user_input>%s</user_input>
+
+            Constraints: <user_input>%s</user_input>
+
+            Language: %s
+
+            Current code (may be empty or partial):
+            <user_input>
+            %s
+            </user_input>
+
+            Give a helpful hint to guide the user without revealing the solution.
+            """,
+            sanitize(problemTitle),
+            sanitize(problemDescription),
+            constraints != null ? sanitize(constraints) : "None specified",
+            language,
+            sanitize(currentCode)
+        );
     }
 
     // ── Resume Tuning ────────────────────────────────────────────────────────

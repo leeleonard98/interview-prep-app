@@ -10,4 +10,5 @@ export interface GenerateCoverLetterPayload {
   additionalContext?: string
   tone?: string
   forceFresh?: boolean
+  resumeId?: number | null
 }
